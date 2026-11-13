@@ -248,4 +248,52 @@ class SessionTest {
         sessie.voegSpelerToe(lotte);
         sessie.voegSpelerToe(vierde);
     }
+
+    @Test
+    void geefWinnaars_eenWinnaarEnEenVerliezer_geeftEnkelWinnaar() {
+        Session sessie = new Session(new Game("Catan", 3, 4, 90), LocalDate.of(2026, 11, 14), "Gent");
+        Player emma = new Player("Emma", new User("Emma", "emma@example.com", "hash1"));
+        Player noah = new Player("Noah", new User("Noah", "noah@example.com", "hash2"));
+        sessie.voegSpelerToe(emma);
+        sessie.voegSpelerToe(noah);
+        sessie.registreerUitslag(emma, 12, true);
+        sessie.registreerUitslag(noah, 7, false);
+
+        assertEquals(List.of(emma), sessie.geefWinnaars());
+    }
+
+    @Test
+    void geefWinnaars_nogGeenUitslagen_geeftLegeLijst() {
+        Session sessie = new Session(new Game("Catan", 3, 4, 90), LocalDate.of(2026, 11, 14), "Gent");
+
+        assertTrue(sessie.geefWinnaars().isEmpty());
+    }
+
+    @Test
+    void verwijderSpeler_deelnemer_verdwijntUitDeelnemers() {
+        Session sessie = new Session(new Game("Catan", 3, 4, 90), LocalDate.of(2026, 11, 14), "Gent");
+        Player emma = new Player("Emma", new User("Emma", "emma@example.com", "hash1"));
+        sessie.voegSpelerToe(emma);
+
+        assertTrue(sessie.verwijderSpeler(emma));
+        assertTrue(sessie.getSpelers().isEmpty());
+    }
+
+    @Test
+    void verwijderSpeler_geenDeelnemer_geeftFalse() {
+        Session sessie = new Session(new Game("Catan", 3, 4, 90), LocalDate.of(2026, 11, 14), "Gent");
+        Player emma = new Player("Emma", new User("Emma", "emma@example.com", "hash1"));
+
+        assertFalse(sessie.verwijderSpeler(emma));
+    }
+
+    @Test
+    void heeftUitslag_scoreGeregistreerd_geeftTrue() {
+        Session sessie = new Session(new Game("Catan", 3, 4, 90), LocalDate.of(2026, 11, 14), "Gent");
+        Player emma = new Player("Emma", new User("Emma", "emma@example.com", "hash1"));
+        sessie.voegSpelerToe(emma);
+        sessie.registreerUitslag(emma, 12, true);
+
+        assertTrue(sessie.heeftUitslag());
+    }
 }

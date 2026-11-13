@@ -98,4 +98,22 @@ public class Session {
         result = 31 * result + Objects.hashCode(locatie);
         return result;
     }
+
+    public List<Player> geefWinnaars() {
+        List<Player> winnaars = new ArrayList<>();
+        for (Score score : scores) {
+            if (score.isGewonnen()) {
+                winnaars.add(score.getSpeler());
+            }
+        }
+        return winnaars;
+    }
+
+    public boolean verwijderSpeler(Player speler) {
+        return spelers.remove(speler);
+    }
+
+    public boolean heeftUitslag() {
+        return !scores.isEmpty();
+    }
 }

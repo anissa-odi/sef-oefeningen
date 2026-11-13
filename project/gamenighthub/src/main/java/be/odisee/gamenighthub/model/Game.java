@@ -61,4 +61,8 @@ public class Game {
     public int hashCode() {
         return titel.toLowerCase(Locale.ROOT).hashCode();
     }
+
+    public boolean isKortSpel() {
+        return gemiddeldeSpeelduur <= 30;
+    }
 }

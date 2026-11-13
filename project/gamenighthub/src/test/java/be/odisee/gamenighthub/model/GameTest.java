@@ -119,4 +119,11 @@ class GameTest {
     void hashCode_zelfdeTitelAndereHoofdletters_geeftZelfdeHashCode() {
         assertEquals(new Game("Catan", 3, 4, 90).hashCode(), new Game("CATAN", 3, 4, 90).hashCode());
     }
+
+    @Test
+    void isKortSpel_speelduurDertigMinuten_geeftTrue() {
+        Game game = new Game("Dobble", 2, 8, 30);
+
+        assertTrue(game.isKortSpel());
+    }
 }
