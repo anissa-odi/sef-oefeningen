@@ -1,0 +1,29 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: geheim
+      MYSQL_DATABASE: gamenighthub
+    ports:
+      - "3307:3306"            # zodat ook je Java-programma de databank bereikt
+    volumes:
+      - gnh-data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-pgeheim"]
+      interval: 5s
+      retries: 10
+
+  suggesties:
+    build: ./suggestie-service
+    environment:
+      DB_HOST: db              # de servicenaam, niet localhost
+      DB_PORT: "3306"          # de poort BINNEN het netwerk, niet 3307
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  gnh-data:
