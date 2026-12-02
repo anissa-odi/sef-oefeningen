@@ -2,7 +2,9 @@ services:
   db:
     image: mysql:8.4
     environment:
-      MYSQL_ROOT_PASSWORD: geheim
+      # ${...} haalt Compose uit het bestand .env naast dit bestand (staat NIET in Git)
+      # :? stopt Compose met een duidelijke fout als de variabele ontbreekt
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?zet MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: gamenighthub
     ports:
       - "3307:3306"            # zodat ook je Java-programma de databank bereikt
@@ -10,7 +12,8 @@ services:
       - gnh-data:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-pgeheim"]
+      # $$ = een letterlijke $: de shell IN de container vult het wachtwoord in
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       retries: 10
 
@@ -19,6 +22,7 @@ services:
     environment:
       DB_HOST: db              # de servicenaam, niet localhost
       DB_PORT: "3306"          # de poort BINNEN het netwerk, niet 3307
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     ports:
       - "5000:5000"
     depends_on:

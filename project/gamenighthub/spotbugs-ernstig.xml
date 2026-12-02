@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ernstige security-problemen: deze laten de build falen. -->
+<FindBugsFilter>
+    <Match>
+        <Bug pattern="SQL_INJECTION_JDBC,SQL_PREPARED_STATEMENT_GENERATED_FROM_NONCONSTANT_STRING,SQL_NONCONSTANT_STRING_PASSED_TO_EXECUTE,DMI_CONSTANT_DB_PASSWORD,DMI_EMPTY_DB_PASSWORD,HARD_CODE_PASSWORD,HARD_CODE_KEY"/>
+    </Match>
+</FindBugsFilter>

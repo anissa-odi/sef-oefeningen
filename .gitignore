@@ -11,3 +11,7 @@ target/
 # Python
 __pycache__/
 *.pyc
+
+# Geheimen: nooit in Git
+.env
+.venv/

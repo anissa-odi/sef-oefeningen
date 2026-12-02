@@ -7,6 +7,10 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+# least privilege: de workflow mag de code enkel lezen
+permissions:
+  contents: read
+
 jobs:
   build-en-test:
     name: build-en-test
@@ -20,12 +24,39 @@ jobs:
       - name: Code ophalen
         uses: actions/checkout@v7
 
-      - name: JDK 24 installeren
+      - name: JDK 26 installeren
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '24'
+          java-version: '26'
           cache: maven
 
       - name: Bouwen en testen
         run: mvn -B test
+
+  statische-analyse:
+    name: statische-analyse
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: project/gamenighthub
+
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v7
+
+      - name: JDK 26 installeren
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '26'
+          cache: maven
+
+      # 1. alle security-meldingen tonen, maar NIET laten falen (waarschuwingen)
+      - name: Security-waarschuwingen
+        run: mvn -B compile spotbugs:check -Danalyse.filter=spotbugs-security.xml -Danalyse.blokkeren=false
+
+      # 2. ernstige problemen (SQL-injectie, wachtwoord in de code) laten de build WEL falen
+      - name: Ernstige security-problemen
+        run: mvn -B spotbugs:check
